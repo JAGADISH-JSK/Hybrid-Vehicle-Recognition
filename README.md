@@ -6,13 +6,61 @@ MotorScope finds vehicles in a photo and identifies each one using **YOLOv8**, *
 
 ## System architecture
 
-![MotorScope in two rows. The dashboard sends a photo to FastAPI. YOLOv8 extracts vehicle crops, then classical, CNN and hybrid classifiers rank matches.](MotorScope-Architecture.png)
+Choose **Stanford Cars**, **India + EV** or **Both datasets**. The dashboard sends one request per selected dataset. Each request follows the same workflow with its own trained weights.
 
-[Open the full-resolution diagram](MotorScope-Architecture.png)
+```mermaid
+flowchart TD
+    upload(["Upload a vehicle photo"]) --> dashboard["MotorScope dashboard<br/>Choose dataset and classifier"]
+    dashboard --> route{"Dataset selection"}
+    route -->|Stanford| stanford["Stanford Cars<br/>196 classes · Includes model year"]
+    route -->|India| india["India + EV<br/>246 classes · Make and model"]
+    route -->|Both| dual["Run both pipelines"]
+    dual --> stanford
+    dual --> india
 
-1. **Detect** — FastAPI validates the photo. YOLOv8 locates cars and trucks and crops each detection.
-2. **Classify** — The classical SVM uses 884 color, texture, gradient and geometry features. ResNet-18 produces 512 learned features. The hybrid SVM combines all 1,396 features.
-3. **Review** — The dashboard displays bounding boxes, confidence scores and processing previews. **Both datasets** runs the two pipelines on the same photo and ranks their candidates by score. Each model has its own calibration, so the higher score can select the wrong dataset. Combined accuracy has yet to be measured.
+    stanford --> api["FastAPI · Validate and resize image"]
+    india --> api
+    api --> detect["YOLOv8n · Locate vehicles"]
+    detect --> boxes["Filter overlapping boxes<br/>Crop each detected vehicle"]
+
+    boxes --> cv["OpenCV · 128 × 96<br/>Color, texture, gradients and geometry"]
+    boxes --> cnn["ResNet-18 · 224 × 224<br/>Learned visual patterns"]
+    cv --> handcrafted["884 classical features"]
+    cnn --> deep["512 deep features"]
+
+    handcrafted --> svm["Classical SVM"]
+    handcrafted --> fusion["Feature fusion<br/>1,396 features"]
+    deep --> fusion
+    deep --> head["CNN classifier"]
+    fusion --> hybrid["Hybrid SVM"]
+
+    svm --> scores["Calibrate scores for each classifier"]
+    hybrid --> scores
+    head --> scores
+    scores --> select["Dashboard · Apply detection threshold<br/>Use the selected classifier"]
+    select --> mode{"Both datasets selected?"}
+    mode -->|Yes| pair["Match identical vehicle boxes<br/>Rank candidates from both models"]
+    mode -->|No| single["Rank candidates from one model"]
+    pair --> check{"Top score meets the<br/>confidence threshold?"}
+    single --> check
+    check -->|Yes| label["Show suggested match"]
+    check -->|No| warning["Flag low confidence"]
+    label --> results(["Vehicle results<br/>Bounding boxes · Top 5 matches<br/>Processing previews · Model scores"])
+    warning --> results
+
+    classDef main fill:#17365d,stroke:#3266a1,color:#fff
+    classDef branch fill:#e0f2fe,stroke:#0284c7,color:#0c3552
+    classDef combined fill:#ede9fe,stroke:#7c3aed,color:#422078
+    classDef decision fill:#fff4ce,stroke:#ca8a04,color:#603900
+    classDef output fill:#086352,stroke:#059669,color:#fff
+    class upload,dashboard,api,detect,boxes,scores,select main
+    class stanford,india,cv,cnn,handcrafted,deep,svm,head,single branch
+    class dual,fusion,hybrid,pair combined
+    class route,mode,check,warning decision
+    class label,results output
+```
+
+**Hybrid** combines features from two branches within one model. **Both datasets** compares predictions from two independently calibrated models. The higher score can favor the wrong dataset. Combined accuracy has yet to be measured.
 
 ## Evaluation results
 
