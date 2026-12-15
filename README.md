@@ -200,14 +200,20 @@ For **Both datasets**, install all three files. Each ZIP already contains its mo
 
 ### Start the dashboard
 
-Use Python with a compatible PyTorch and torchvision pair. From the project root in PowerShell, run the following commands.
+The local dashboard uses Python 3.14 on Windows. [requirements.txt](requirements.txt) pins the direct dependencies. From the project root in PowerShell, create a virtual environment and install the packages once.
 
 ```powershell
-python -m pip install -r requirements.txt
-python app.py
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Open [MotorScope](http://127.0.0.1:8000) or double-click **Run MotorScope.bat** on Windows. Select a dataset and classifier, then upload a JPG, PNG or WebP photo. Click a vehicle box to inspect its results. Press **Ctrl+C** in the server terminal to stop.
+Double-click **Run MotorScope.bat** or start the dashboard from PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe app.py --open
+```
+
+The browser opens [MotorScope](http://127.0.0.1:8000). Select a dataset and classifier, then upload a JPG, PNG or WebP photo. Click a vehicle box to inspect its results. Press **Ctrl+C** in the server terminal to stop.
 
 ### Required files
 

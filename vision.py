@@ -9,7 +9,7 @@ import torch
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
-if (ROOT / ".deps").is_dir():
+if sys.prefix == sys.base_prefix and (ROOT / ".deps").is_dir():
     sys.path.insert(0, str(ROOT / ".deps"))
 from torchvision import models, transforms
 
