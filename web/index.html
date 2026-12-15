@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MotorScope • Vehicle recognition</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/dashboard.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><i></i>MotorScope</div>
+  <nav><button class="active" data-tab="recognition">Recognition</button>
+    <button data-tab="processing">Image processing</button>
+    <button data-tab="comparison">Model comparison</button></nav>
+  <span id="online">Connecting</span>
+</div></header>
+<main class="wrap">
+  <div class="heading"><h1>Vehicle recognition</h1>
+    <button id="upload" class="primary"><span class="uploadIcon"></span>Upload image</button>
+    <input hidden type="file" id="file" accept="image/jpeg,image/png,image/webp">
+  </div>
+  <div class="toolbar panel">
+    <label>Dataset<select id="dataset"></select></label>
+    <label>Classifier<select id="method"></select></label>
+    <label>Detection <output id="dval">50%</output><input id="detection" type="range" min="30" max="95" value="50"></label>
+    <label>Confidence <output id="cval">50%</output><input id="confidence" type="range" min="0" max="100" value="50"></label>
+  </div>
+  <div role="status" id="notice"></div>
+  <section id="recognition">
+    <div class="row">
+      <article class="panel viewer">
+        <div class="line"><h2><i class="scan"></i>Vehicle detection</h2>
+          <div class="actions"><button id="sample">Use sample</button><button id="expand" title="Expand image" aria-label="Expand image">⛶</button></div></div>
+        <div id="stage"><div id="frame"><img id="photo" alt="Vehicle photograph"><div id="boxes"></div></div></div>
+        <div class="line meta"><span id="filename"></span><span id="info"></span></div>
+      </article>
+      <article class="panel result">
+        <div class="line"><h2>Prediction</h2><select id="vehicle" aria-label="Selected vehicle"></select></div>
+        <div id="matches"></div>
+      </article>
+    </div>
+    <div class="panel strip"><div class="line"><h2>Image processing</h2><button id="showAll">View details ↗</button></div>
+      <div class="tiles"></div></div>
+    <div class="panel strip"><h2>Predictions by method</h2><div id="methods"></div></div>
+  </section>
+  <section id="processing" hidden><div class="line"><h2 id="featureCount"></h2><button id="back">← Recognition</button></div><div class="tiles"></div></section>
+  <section id="comparison" hidden></section>
+</main>
+<dialog><button id="close" aria-label="Close preview">×</button><div id="preview"></div></dialog>
+</body></html>

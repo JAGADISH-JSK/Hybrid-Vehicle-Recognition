@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+torch
+torchvision
+opencv-python-headless
+onnxruntime
+numpy
+pillow
+scipy
+scikit-learn
