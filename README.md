@@ -162,7 +162,21 @@ The tables summarize the local `trained/report.json` and `trained_india/report.j
 
 ## Run locally
 
-Use Python with a compatible PyTorch and torchvision pair. From the project root in PowerShell, install dependencies and start the server after placing the required files below.
+### Download trained models
+
+Sign in to GitHub with an account that has access to this private repository. Download the files below from [Release v1.0.0](https://github.com/JAGADISH-JSK/Hybrid-Vehicle-Recognition/releases/tag/v1.0.0).
+
+| Download | Where to place it |
+|---|---|
+| [YOLOv8n detector](https://github.com/JAGADISH-JSK/Hybrid-Vehicle-Recognition/releases/download/v1.0.0/yolov8n.onnx) | Save `yolov8n.onnx` beside `app.py` for every mode. |
+| [Stanford Cars model](https://github.com/JAGADISH-JSK/Hybrid-Vehicle-Recognition/releases/download/v1.0.0/stanford-model-v1.0.0.zip) | Extract into the project root to create `trained/`. |
+| [India + EV model](https://github.com/JAGADISH-JSK/Hybrid-Vehicle-Recognition/releases/download/v1.0.0/india-ev-model-v1.0.0.zip) | Extract into the project root to create `trained_india/`. |
+
+For **Both datasets**, install all three files. Each ZIP already contains its model folder. Check that `trained/resnet18.pt` and `trained_india/resnet18.pt` are directly under their respective folders.
+
+### Start the dashboard
+
+Use Python with a compatible PyTorch and torchvision pair. From the project root in PowerShell, run the following commands.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -177,7 +191,7 @@ Git excludes weights, training archives, local data and generated reports. A fre
 
 | Location | Files |
 |---|---|
-| Project root | `yolov8n.onnx` from [YOLOv8n ONNX](https://huggingface.co/salim4n/yolov8n-detect-onnx/tree/main/yolov8n-onnx-web) |
+| Project root | `yolov8n.onnx` |
 | `trained/` | Stanford `resnet18.pt`, `heads.npz` and `report.json` |
 | `trained_india/` | India + EV `resnet18.pt`, `heads.npz`, `labels.json` and `report.json` |
 
