@@ -4,6 +4,26 @@ MotorScope finds vehicles in a photo and identifies each one using **YOLOv8**, *
 
 [Architecture](#system-architecture) · [Evaluation](#evaluation-results) · [Run locally](#run-locally) · [Training](#training-on-colab) · [Supported cars](#supported-cars)
 
+## Dashboard preview
+
+![MotorScope detects an MG Windsor EV and shows the top five India + EV matches and predictions from all three classifiers.](docs/recognition.png)
+
+The percentages above show confidence for one sample photo. See [evaluation results](#evaluation-results) for accuracy across the test sets.
+
+<details>
+<summary><strong>Image processing · inspect the vehicle crop and extracted features</strong></summary>
+
+![Vehicle crop with grayscale, Gaussian blur, edges, contours, local texture and HOG previews.](docs/processing.png)
+
+</details>
+
+<details>
+<summary><strong>Model comparison · review India + EV test results</strong></summary>
+
+![India + EV dashboard comparing top-1 accuracy, top-5 accuracy and confidence coverage for the classical, CNN and hybrid models.](docs/comparison.png)
+
+</details>
+
 ## System architecture
 
 Choose **Stanford Cars**, **India + EV** or **Both datasets**. The dashboard sends one request per selected dataset. Each request follows the same workflow with its own trained weights.
