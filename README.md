@@ -6,9 +6,9 @@ MotorScope finds vehicles in a photo and identifies each one using **YOLOv8**, *
 
 ## Dashboard preview
 
-![MotorScope detects an MG Windsor EV and shows the top five India + EV matches and predictions from all three classifiers.](docs/recognition.png)
+![MotorScope detects a Jaguar and displays the top five matches across India + EV and Stanford Cars.](docs/recognition.png)
 
-The percentages above show confidence for one sample photo. See [evaluation results](#evaluation-results) for accuracy across the test sets.
+The hybrid classifier ranked **Jaguar XJ** first at **47.1%**. The dashboard flagged the prediction as low confidence because it fell below the 50% threshold. See [evaluation results](#evaluation-results) for accuracy across the test sets.
 
 <details>
 <summary><strong>Image processing · inspect the vehicle crop and extracted features</strong></summary>
@@ -18,9 +18,9 @@ The percentages above show confidence for one sample photo. See [evaluation resu
 </details>
 
 <details>
-<summary><strong>Model comparison · review India + EV test results</strong></summary>
+<summary><strong>Model comparison · review India + EV and Stanford Cars test results</strong></summary>
 
-![India + EV dashboard comparing top-1 accuracy, top-5 accuracy and confidence coverage for the classical, CNN and hybrid models.](docs/comparison.png)
+![Full comparison of both datasets, including classification metrics, Stanford detection performance, precision benchmarks and failure cases.](docs/comparison.png)
 
 </details>
 
