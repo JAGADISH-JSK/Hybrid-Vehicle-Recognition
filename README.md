@@ -1,6 +1,9 @@
 # MotorScope | Hybrid Vehicle Recognition
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
+![Backend: FastAPI](https://img.shields.io/badge/backend-FastAPI-00796B)
+![Training: PyTorch](https://img.shields.io/badge/training-PyTorch-C34422)
+![Detection: YOLOv8n](https://img.shields.io/badge/detection-YOLOv8n-5245A6)
 
 MotorScope finds vehicles in a photo and identifies each one using **YOLOv8**, **ResNet-18** and **OpenCV**. Select a bounding box to inspect the crop, compare three classifiers and review the five highest-scoring matches.
 
@@ -98,6 +101,8 @@ The hybrid classifier improved top-1 accuracy over ResNet-18 by **3.34 percentag
 | India + EV | 246 | 4,324 | 905 | 905 | Make and model |
 
 **Top-1** measures correct first choices. **Top-5** counts a match anywhere in the first five. **Coverage** is the share of test crops scoring at least 50%. The last column measures top-1 accuracy among those accepted crops.
+
+![Top-1 and top-5 accuracy for all three classifiers on Stanford Cars and India + EV. The tables below give the exact scores.](docs/accuracy.png)
 
 ### Stanford Cars
 
@@ -387,6 +392,12 @@ All 246 categories from `trained_india/labels.json`, grouped by brand. The 234 I
 | **Volvo** | 9 | S60, S60 Cross Country, S90, V40, V40 Cross Country, V90 Cross Country, Xc40, Xc60, Xc90 |
 
 </details>
+
+## Roadmap
+
+- Test **Both** mode on a mixed set of Stanford, Indian and unseen vehicle models to measure how often it picks the right dataset.
+- Expand the EV test set with independently sourced street photos, including night scenes and partially blocked vehicles.
+- Add a **Source code** link to the dashboard and verify access before public deployment.
 
 ## Sources
 
