@@ -1,20 +1,172 @@
-# MotorScope
+# MotorScope | Hybrid Vehicle Recognition
 
-Double-click **Run MotorScope.bat** or run `python app.py` and visit [MotorScope](http://127.0.0.1:8000). The FastAPI dashboard runs on CPU. Select a vehicle box to see matches and processing views. India + EV predicts make and model. Stanford Cars includes the model year. The sliders filter detections and flag uncertain predictions. Use Ctrl+C in the terminal to stop.
+MotorScope finds vehicles in a photo and identifies each one using **YOLOv8**, **ResNet-18** and **OpenCV**. Select a bounding box to inspect the crop, compare three classifiers and review the five highest-scoring matches.
 
-## Choosing a dataset
+[Architecture](#system-architecture) · [Evaluation](#evaluation-results) · [Run locally](#run-locally) · [Training](#training-on-colab) · [Supported cars](#supported-cars)
 
-YOLOv8 locates vehicles. The selected classifier predicts a label for each detected crop. Select **Hybrid** to use both visual features and ResNet-18 features.
+## System architecture
 
-| Dataset | Class entries | Output | Hybrid top-1 | Hybrid top-5 |
-|---|---:|---|---:|---:|
-| [Stanford Cars](#stanford-cars) | 196 | Make, model, body style where available and model year | 88.60% | 97.43% |
-| [India + EV](#india--ev) | 246 | Make and model | 73.70% | 90.17% |
-| **Both datasets** | 442 | Both predictions and a combined top five | Unevaluated | Unevaluated |
+![MotorScope in two rows. The dashboard sends a photo to FastAPI. YOLOv8 extracts vehicle crops, then classical, CNN and hybrid classifiers rank matches.](MotorScope-Architecture.png)
 
-The figures cover 8,041 annotated Stanford crops and 905 detected India + EV test crops. The two datasets overlap, so 442 counts class entries across both models. In **Both datasets**, the dashboard ranks scores from independently trained classifiers. The higher score can favor the wrong dataset. Check both suggestions, especially for vehicles outside the lists below.
+[Open the full-resolution diagram](MotorScope-Architecture.png)
 
-## Cars to try in a demo
+1. **Detect** — FastAPI validates the photo. YOLOv8 locates cars and trucks and crops each detection.
+2. **Classify** — The classical SVM uses 884 color, texture, gradient and geometry features. ResNet-18 produces 512 learned features. The hybrid SVM combines all 1,396 features.
+3. **Review** — The dashboard displays bounding boxes, confidence scores and processing previews. **Both datasets** runs the two pipelines on the same photo and ranks their candidates by score. Each model has its own calibration, so the higher score can select the wrong dataset. Combined accuracy has yet to be measured.
+
+## Evaluation results
+
+The hybrid classifier improved top-1 accuracy over ResNet-18 by **3.34 percentage points on Stanford Cars** and **0.66 points on India + EV**. ResNet-18 had slightly higher top-5 accuracy on both full test sets.
+
+| Dataset | Classes | Training | Validation | Test | Prediction |
+|---|---:|---:|---:|---:|---|
+| Stanford Cars | 196 | 6,922 | 1,222 | 8,041 | Make, model, body style where available and model year |
+| India + EV | 246 | 4,324 | 905 | 905 | Make and model |
+
+**Top-1** measures correct first choices. **Top-5** counts a match anywhere in the first five. **Coverage** is the share of test crops scoring at least 50%. The last column measures top-1 accuracy among those accepted crops.
+
+### Stanford Cars
+
+The classifiers used **8,041 ground-truth vehicle crops** from the official test split. The training script reserved 15% of the original 8,144 training images for validation and temperature scaling.
+
+| Classifier | Top-1 | Top-5 | Coverage at 50% | Accuracy on accepted crops |
+|---|---:|---:|---:|---:|
+| Classical SVM | 16.86% | 37.46% | 8.37% | 39.08% |
+| ResNet-18 | 85.26% | 97.50% | 89.59% | 90.35% |
+| **Hybrid SVM** | 88.60% | 97.43% | 89.91% | 93.25% |
+
+### India + EV
+
+The classifiers used **905 held-out YOLO crops** after detection and duplicate filtering. This evaluation covers vehicles that passed the crop filters. The India + EV report contains classification metrics only.
+
+| Classifier | Top-1 | Top-5 | Coverage at 50% | Accuracy on accepted crops |
+|---|---:|---:|---:|---:|
+| Classical SVM | 18.23% | 35.25% | 9.28% | 55.95% |
+| ResNet-18 | 73.04% | 91.49% | 73.81% | 85.63% |
+| **Hybrid SVM** | 73.70% | 90.17% | 73.48% | 86.32% |
+
+<details>
+<summary><strong>EV subset · 36 test crops across 12 added categories</strong></summary>
+
+| Classifier | Top-1 | Top-5 | Coverage at 50% | Accuracy on accepted crops |
+|---|---:|---:|---:|---:|
+| Classical SVM | 50.00% | 75.00% | 30.56% | 100.00% |
+| ResNet-18 | 97.22% | 100.00% | 94.44% | 97.06% |
+| **Hybrid SVM** | 97.22% | 100.00% | 91.67% | 100.00% |
+
+The hybrid classifier identified **35 of 36** correctly. These crops are part of the 905 test crops above. The small sample and similar gallery backgrounds limit how well this result predicts performance on new road photos.
+
+</details>
+
+### Stanford detection and end-to-end performance
+
+| Metric | Result |
+|---|---:|
+| Mean intersection over union (IoU) | 88.04% |
+| Average precision at IoU 0.50 | 81.62% |
+| Single-class mAP at IoU 0.50–0.95 | 73.55% |
+| **End-to-end hybrid top-1** | **83.30%** |
+| Mean processing time including decoding | 338.43 ms per image |
+| Model size including YOLO | 59.68 MB |
+
+On 8,041 full images, a successful prediction required a detection score of at least 50%, a minimum crop side of 32 pixels, IoU of at least 0.50 and the correct class on the highest-overlap retained box. AP used a 5% detection floor. Stanford annotates one target per photo, so other visible vehicles can count as false positives.
+
+<details>
+<summary><strong>Robustness, feature ablation, FP16 speed and failure cases</strong></summary>
+
+#### Robustness
+
+Each test applied a synthetic change to the same 805 Stanford crops, sampled every tenth image. Values are top-1 accuracy.
+
+| Condition | Classical SVM | ResNet-18 | Hybrid SVM |
+|---|---:|---:|---:|
+| Dim lighting | 12.17% | 84.10% | 88.07% |
+| Reduced resolution (64 × 48) | 10.68% | 46.71% | 52.80% |
+| Partial occlusion | 11.55% | 80.00% | 83.85% |
+
+#### Feature ablation
+
+The evaluation zeroed one feature group at a time during inference on all 8,041 annotated crops. Masking gradient features caused the largest drop.
+
+| Hybrid input | Top-1 | Change in percentage points |
+|---|---:|---:|
+| All features | 88.60% | — |
+| Color masked | 88.68% | +0.08 |
+| Texture masked | 88.22% | −0.38 |
+| HOG masked | 87.28% | −1.32 |
+| Geometry masked | 88.22% | −0.38 |
+
+#### Precision benchmark
+
+On the first batch of 32 crops, CNN inference averaged **1.084 ms per crop at FP32** and **0.448 ms at FP16** across ten repetitions. Both runs classified all 32 correctly. The **2.42×** speedup applies to this GPU batch.
+
+#### Failure cases
+
+| Test image | Target | Observed failure |
+|---|---|---|
+| `00001.jpg` | Suzuki Aerio Sedan 2007 | No detection passed the confidence and size filters. |
+| `00013.jpg` | Ford E-Series Wagon Van 2012 | The best retained box had only 0.03 IoU with the target. |
+| `00024.jpg` | Ford Mustang Convertible 2007 | No detection passed the confidence and size filters. |
+
+</details>
+
+The tables summarize the local `trained/report.json` and `trained_india/report.json` files. Open **Model comparison** in the dashboard to inspect the installed reports.
+
+## Run locally
+
+Use Python with a compatible PyTorch and torchvision pair. From the project root in PowerShell, install dependencies and start the server after placing the required files below.
+
+```powershell
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Open [MotorScope](http://127.0.0.1:8000) or double-click **Run MotorScope.bat** on Windows. Select a dataset and classifier, then upload a JPG, PNG or WebP photo. Click a vehicle box to inspect its results. Press **Ctrl+C** in the server terminal to stop.
+
+### Required files
+
+Git excludes weights, training archives, local data and generated reports. A fresh clone needs the detector and the model files for the selected dataset.
+
+| Location | Files |
+|---|---|
+| Project root | `yolov8n.onnx` from [YOLOv8n ONNX](https://huggingface.co/salim4n/yolov8n-detect-onnx/tree/main/yolov8n-onnx-web) |
+| `trained/` | Stanford `resnet18.pt`, `heads.npz` and `report.json` |
+| `trained_india/` | India + EV `resnet18.pt`, `heads.npz`, `labels.json` and `report.json` |
+
+The optional Stanford fallback uses `pytorch_model.bin` from the ResNet-50 source below. If the local India sample is missing, use **Upload image**.
+
+## Training on Colab
+
+Choose a GPU runtime in [Google Colab](https://colab.research.google.com/), upload the appropriate notebook and run its cells in order. Extract the resulting ZIP into the project root.
+
+| Notebook | Upload when prompted | Output archive | Destination |
+|---|---|---|---|
+| [MotorScope.ipynb](MotorScope.ipynb) | `colab_bundle.zip` | `motorscope_results.zip` | `trained/` |
+| [India_EV.ipynb](India_EV.ipynb) | `india_colab.zip` | `india_results.zip` | `trained_india/` |
+
+<details>
+<summary><strong>Build the training bundles in PowerShell</strong></summary>
+
+Both archives require the detector. For Stanford, place the three MAT annotation files listed under [Sources](#sources) in the project root. For India, prepare the exterior photos under `data/ev/<model name>/` using the paths in [ev_manifest.json](ev_manifest.json). The notebook fetches the other 234 model folders from GitHub.
+
+```powershell
+Compress-Archive -Path train.py,vision.py,config.json,yolov8n.onnx,*.mat -DestinationPath colab_bundle.zip -Force
+python -m zipfile -c india_colab.zip train_india.py train.py vision.py config.json yolov8n.onnx ev_manifest.json data
+```
+
+</details>
+
+## Project structure
+
+| Component | Responsibility |
+|---|---|
+| [app.py](app.py) | FastAPI routes, upload validation and model loading |
+| [vision.py](vision.py) | Detection, feature extraction and classification |
+| [web/](web/) | Dashboard, vehicle selection and combined ranking |
+| [train.py](train.py) | Stanford training, shared classifiers and evaluation |
+| [train_india.py](train_india.py) | Indian vehicle preparation, training and testing |
+
+## Supported cars
 
 Use a clear exterior photo. For Stanford Cars, match the listed model year and body style. These examples are supported labels, and individual results depend on the photo.
 
@@ -23,7 +175,7 @@ Use a clear exterior photo. For Stanford Cars, match the listed model year and b
 | **India + EV** | MG Windsor EV, Mahindra Thar, Toyota Fortuner, Maruti Suzuki Swift, Tata Nexon, Mahindra BE 6, Hyundai Creta, Lamborghini Urus, Bugatti Chiron |
 | **Stanford Cars** | BMW M3 Coupe 2012, Audi TTS Coupe 2012, Ferrari 458 Italia Coupe 2012, Lamborghini Aventador Coupe 2012, Tesla Model S Sedan 2012, Rolls-Royce Ghost Sedan 2012 |
 
-## Electric vehicles
+### Electric vehicles
 
 | Dataset | Brand | Models |
 |---|---|---|
@@ -36,9 +188,8 @@ Use a clear exterior photo. For Stanford Cars, match the listed model year and b
 | Stanford Cars | Tesla | Model S Sedan 2012 |
 | Stanford Cars | Nissan | Leaf Hatchback 2012 |
 
-The Hybrid model scored **97.22% top-1** on the 36 test crops from the 12 added EV categories. This small subset includes similar gallery photos. See the [India + EV evaluation report](trained_india/report.json) for the breakdown.
-
-## Stanford Cars
+<details>
+<summary><strong>Stanford Cars · complete model list</strong></summary>
 
 All 196 categories from [config.json](config.json), grouped by brand. Each model year or body-style variant has its own label.
 
@@ -94,9 +245,12 @@ All 196 categories from [config.json](config.json), grouped by brand. Each model
 | **Volkswagen** | 3 | Golf Hatchback 2012, Golf Hatchback 1991, Beetle Hatchback 2012 |
 | **Volvo** | 3 | C30 Hatchback 2012, 240 Sedan 1993, XC90 SUV 2007 |
 
-## India + EV
+</details>
 
-All 246 categories from [labels.json](trained_india/labels.json), grouped by brand. The 234 Indian-market categories and 12 added EV categories use the model names recorded during training. Some labels use unusual word order or capitalization.
+<details>
+<summary><strong>India + EV · complete model list</strong></summary>
+
+All 246 categories from `trained_india/labels.json`, grouped by brand. The 234 Indian-market categories and 12 added EV categories use the model names recorded during training. Some labels use unusual word order or capitalization.
 
 | Brand | Classes | Models and variants |
 |---|---:|---|
@@ -138,23 +292,12 @@ All 246 categories from [labels.json](trained_india/labels.json), grouped by bra
 | **Volkswagen** | 5 | Ameo, Passat, Polo, Tiguan, Vento |
 | **Volvo** | 9 | S60, S60 Cross Country, S90, V40, V40 Cross Country, V90 Cross Country, Xc40, Xc60, Xc90 |
 
-## Train on Colab
-
-1. Open [Colab](https://colab.research.google.com/), upload MotorScope.ipynb and select a GPU runtime.
-2. Run the cells in order. Choose colab_bundle.zip when prompted. The notebook fetches the [Stanford Cars images](https://huggingface.co/datasets/iharabukhouski/stanford_cars) and checks both splits. If interrupted, rerun the download cell in the same runtime to reuse completed files.
-3. Extract motorscope_results.zip into this project. Check that trained/resnet18.pt, trained/heads.npz and trained/report.json are directly inside trained. Refresh the app. The trained bundle activates all three classifiers.
-4. To rebuild the input archive after editing, run `Compress-Archive -Path train.py,vision.py,config.json,yolov8n.onnx,*.mat -DestinationPath colab_bundle.zip -Force`.
-
-## Evaluation
-
-The Stanford Cars classifier comparison uses annotated crops, with 15% of the training split held out for temperature scaling. The 50% confidence cutoff is a starting point. Stanford Cars predictions cover 196 categories and can be wrong for unseen models. The classical SVM uses HSV, LBP, gradient histograms and geometry. The hybrid SVM adds 512 ResNet-18 features. Ablation masks each feature group at inference. Robustness tests use every tenth test crop. FP16 inference measurements require CUDA.
-
-Detector evaluation treats the single annotated target as ground truth. Other visible vehicles can count as false positives. AP uses a 0.05 detection floor. Localized top-1 requires a detection score of at least 0.5, minimum side 32 px, IoU at least 0.5 and correct hybrid prediction on the highest-overlap retained box. The failure report identifies the failing stage. Review the photos before assigning visual causes.
+</details>
 
 ## Sources
 
 - [YOLOv8n ONNX](https://huggingface.co/salim4n/yolov8n-detect-onnx) · yolov8n-onnx-web/yolov8n.onnx
 - [Stanford Cars ResNet-50](https://huggingface.co/anonauthors/stanford_cars-timm-resnet50) · pytorch_model.bin and config.json
 - [Stanford Cars mirror](https://huggingface.co/datasets/iharabukhouski/stanford_cars) · sample.jpg is cars_train/00001.jpg. Annotations come from devkit/cars_train_annos.mat, devkit/cars_meta.mat and cars_test_annos_withlabels.mat.
-
-For another machine install requirements.txt in a clean Python environment and copy the model files, sample, config and annotations. The .deps directory is specific to the local Python installation.
+- [India Car Market Images](https://github.com/AtharvaTaras/India-CarMarket-Images) · 234 model folders
+- [EV photo manifest](ev_manifest.json) · CarWale gallery sources for 12 additional categories
