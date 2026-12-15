@@ -6,6 +6,10 @@ MotorScope finds vehicles in a photo and identifies each one using **YOLOv8**, *
 
 ## Dashboard preview
 
+**[MotorScope video demo](MotorScope-Demo.mp4)** · 1 min 50 sec · 4.8 MB · Captioned, no audio
+
+Follow a photo upload through vehicle detection, classifier selection, image processing and evaluation on both datasets.
+
 ![MotorScope detects a Jaguar and displays the top five matches across India + EV and Stanford Cars.](docs/recognition.png)
 
 The hybrid classifier ranked **Jaguar XJ** first at **47.1%**. The dashboard flagged the prediction as low confidence because it fell below the 50% threshold. See [evaluation results](#evaluation-results) for accuracy across the test sets.
