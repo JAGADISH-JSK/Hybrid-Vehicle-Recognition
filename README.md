@@ -1,5 +1,7 @@
 # MotorScope | Hybrid Vehicle Recognition
 
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
+
 MotorScope finds vehicles in a photo and identifies each one using **YOLOv8**, **ResNet-18** and **OpenCV**. Select a bounding box to inspect the crop, compare three classifiers and review the five highest-scoring matches.
 
 [Architecture](#system-architecture) · [Evaluation](#evaluation-results) · [Run locally](#run-locally) · [Training](#training-on-colab) · [Supported cars](#supported-cars)
@@ -394,3 +396,11 @@ All 246 categories from `trained_india/labels.json`, grouped by brand. The 234 I
 - [Stanford Cars mirror](https://huggingface.co/datasets/iharabukhouski/stanford_cars) · sample.jpg is cars_train/00001.jpg. Annotations come from devkit/cars_train_annos.mat, devkit/cars_meta.mat and cars_test_annos_withlabels.mat.
 - [India Car Market Images](https://github.com/AtharvaTaras/India-CarMarket-Images) · 234 model folders
 - [EV photo manifest](ev_manifest.json) · CarWale gallery sources for 12 additional categories
+
+## License and deployment
+
+MotorScope's original source code is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`).
+
+Before deploying a public demo with YOLOv8, review [Ultralytics' licensing terms](https://www.ultralytics.com/license). For an open-source deployment, add a prominent **Source code** link in the dashboard. It should give every user free access to the complete corresponding source for the deployed version, including the scripts needed to build and run it. Test the link while signed out. A private repository link alone will block visitors.
+
+Third-party models, datasets and photos retain their own terms. Check permissions for the [assets listed above](#sources) before hosting or redistributing them.
