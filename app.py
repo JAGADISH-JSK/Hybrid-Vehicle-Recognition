@@ -22,7 +22,7 @@ app = FastAPI(title="MotorScope")
 app.mount("/assets", StaticFiles(directory=ROOT / "web"), name="assets")
 folders = {"india": ROOT / "trained_india", "stanford": ROOT / "trained"}
 samples = {
-    "india": ROOT / "data/ev/MG Windsor EV/8b9c1d008e1ff07f.jpg",
+    "india": ROOT / "web/india-sample.jpg",
     "stanford": ROOT / "sample.jpg",
 }
 inference_lock = Lock()

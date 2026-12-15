@@ -219,7 +219,7 @@ Git excludes weights, training archives, local data and generated reports. A fre
 | `trained/` | Stanford `resnet18.pt`, `heads.npz` and `report.json` |
 | `trained_india/` | India + EV `resnet18.pt`, `heads.npz`, `labels.json` and `report.json` |
 
-The optional Stanford fallback uses `pytorch_model.bin` from the ResNet-50 source below. If the local India sample is missing, use **Upload image**.
+The optional Stanford fallback uses `pytorch_model.bin` from the ResNet-50 source below. Both sample photos are included in the repository. Select **Use sample** to load the MG Windsor EV in India + EV or Both datasets mode, or the Audi TTS in Stanford Cars mode.
 
 ## Training on Colab
 
@@ -382,6 +382,7 @@ All 246 categories from `trained_india/labels.json`, grouped by brand. The 234 I
 
 ## Sources
 
+- [CarWale MG Windsor EV gallery](https://www.carwale.com/mg-cars/windsor-ev/images/) · [India + EV sample](web/india-sample.jpg)
 - [YOLOv8n ONNX](https://huggingface.co/salim4n/yolov8n-detect-onnx) · yolov8n-onnx-web/yolov8n.onnx
 - [Stanford Cars ResNet-50](https://huggingface.co/anonauthors/stanford_cars-timm-resnet50) · pytorch_model.bin and config.json
 - [Stanford Cars mirror](https://huggingface.co/datasets/iharabukhouski/stanford_cars) · sample.jpg is cars_train/00001.jpg. Annotations come from devkit/cars_train_annos.mat, devkit/cars_meta.mat and cars_test_annos_withlabels.mat.
