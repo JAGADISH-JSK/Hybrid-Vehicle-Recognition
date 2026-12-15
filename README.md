@@ -6,7 +6,7 @@ MotorScope finds vehicles in a photo and identifies each one using **YOLOv8**, *
 
 ## Dashboard preview
 
-**[MotorScope video demo](MotorScope-Demo.mp4)** · 1 min 50 sec · 4.8 MB · Captioned, no audio
+**[Download the MotorScope demo (MP4)](https://github.com/JAGADISH-JSK/Hybrid-Vehicle-Recognition/raw/refs/heads/main/MotorScope-Demo.mp4)** · 1 min 50 sec · 4.8 MB · Captioned, no audio
 
 Follow a photo upload through vehicle detection, classifier selection, image processing and evaluation on both datasets.
 
