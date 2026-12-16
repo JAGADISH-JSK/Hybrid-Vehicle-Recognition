@@ -7,6 +7,14 @@ header{background:#15181d;border-bottom:1px solid var(--line)}
 .bar,.brand,nav,.heading,.line,.toolbar,h2,.actions,.primary,.identity,#methods{display:flex;align-items:center}
 .bar,.line,.heading,.identity{justify-content:space-between}
 .bar{gap:5%;height:74px}
+.links{display:flex;align-items:center;gap:16px;font-size:13px;white-space:nowrap}
+.links a{color:var(--green);text-underline-offset:4px}
+@media(min-width:780px) and (max-width:1000px){
+  header .bar{gap:2%}
+  header nav{gap:14px;font-size:13px}
+  .links{flex-direction:column;gap:4px}
+}
+@media(max-width:420px){.links{flex-direction:column;align-items:flex-end;gap:3px}}
 .brand{font-size:22px;letter-spacing:-.9px;font-weight:700;gap:13px}
 .brand i{width:30px;height:24px;background:repeating-linear-gradient(90deg,var(--green) 0 7px,transparent 7px 11px);transform:skew(-24deg);margin-left:5px}
 button,select,input{font:inherit;cursor:pointer}

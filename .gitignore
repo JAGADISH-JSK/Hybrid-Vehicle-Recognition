@@ -8,3 +8,8 @@ trained_india/
 *.zip   
 data/
 .venv/
+
+.export-tools/
+deployment/dist/
+deployment/upload-fix/
+deployment/node_modules/

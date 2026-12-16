@@ -1,17 +1,19 @@
 """Local MotorScope inference service and web dashboard."""
 import base64
 import json
+import os
 import sys
 import webbrowser
 from functools import lru_cache
 from io import BytesIO
 from threading import Lock, Timer
 from time import perf_counter
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 from starlette.concurrency import run_in_threadpool
@@ -42,6 +44,42 @@ def available(key):
 @app.get("/")
 def home():
     return FileResponse(ROOT / "web/index.html", headers={"Cache-Control": "no-store"})
+
+
+SOURCE_FILES = (
+    "app.py", "vision.py", "prepare_models.py", "train.py", "train_india.py",
+    "config.json", "requirements.txt", "Dockerfile", ".dockerignore", "LICENSE",
+    "README.md", "MotorScope.ipynb", "India_EV.ipynb", "ev_manifest.json",
+    "ev_sources.json", "web/index.html", "web/dashboard.js", "web/style.css",
+)
+
+
+@lru_cache(maxsize=1)
+def source_archive():
+    buffer = BytesIO()
+    with ZipFile(buffer, "w", ZIP_DEFLATED) as archive:
+        for name in SOURCE_FILES:
+            archive.write(ROOT / name, name)
+    return buffer.getvalue()
+
+
+@app.get("/source")
+def source():
+    if os.getenv("MOTORSCOPE_SHARE_SOURCE") != "1":
+        return RedirectResponse("https://github.com/JAGADISH-JSK/Hybrid-Vehicle-Recognition")
+    return Response(source_archive(), media_type="application/zip", headers={
+        "Content-Disposition": 'attachment; filename="MotorScope-source.zip"',
+    })
+
+
+@app.get("/healthz")
+def health():
+    required = [ROOT / "yolov8n.onnx", folders["india"] / "labels.json"]
+    for folder in folders.values():
+        required.extend([*weights(folder), folder / "report.json"])
+    if not all(path.is_file() and path.stat().st_size for path in required):
+        raise HTTPException(503, "Missing or empty model files.")
+    return {"status": "ok"}
 
 
 @app.get("/api/models")

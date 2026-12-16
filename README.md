@@ -1,11 +1,15 @@
 # MotorScope | Hybrid Vehicle Recognition
 
+**[Open the live MotorScope app](https://jagadishsuresh-motorscope.static.hf.space/)** · [Hugging Face Space](https://huggingface.co/spaces/JagadishSuresh/MotorScope) · [Browser deployment guide](deployment/README.md)
+
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
 ![Backend: FastAPI](https://img.shields.io/badge/backend-FastAPI-00796B)
 ![Training: PyTorch](https://img.shields.io/badge/training-PyTorch-C34422)
 ![Detection: YOLOv8n](https://img.shields.io/badge/detection-YOLOv8n-5245A6)
 
 MotorScope finds vehicles in a photo and identifies each one using **YOLOv8**, **ResNet-18** and **OpenCV**. Select a bounding box to inspect the crop, compare three classifiers and review the five highest-scoring matches.
+
+Try the sample or upload a car photo. The live app runs predictions in your browser and keeps your photo on your device. No sign-in is required. The first prediction may take a minute while the models download.
 
 [Architecture](#system-architecture) · [Evaluation](#evaluation-results) · [Run locally](#run-locally) · [Training](#training-on-colab) · [Supported cars](#supported-cars)
 
@@ -234,6 +238,32 @@ Git excludes weights, training archives, local data and generated reports. A fre
 
 The optional Stanford fallback uses `pytorch_model.bin` from the ResNet-50 source below. Both sample photos are included in the repository. Select **Use sample** to load the MG Windsor EV in India + EV or Both datasets mode, or the Audi TTS in Stanford Cars mode.
 
+## Package for deployment
+
+Build on a machine with Python 3.11+, Docker running Linux containers and access to the private release. If any release files are missing, sign in with GitHub CLI using `gh auth login` first. Run these commands from the repository root.
+
+```powershell
+python prepare_models.py
+docker build -t motorscope:1.0.0 .
+docker run --rm -p 127.0.0.1:8000:8000 motorscope:1.0.0
+```
+
+The preparation script downloads only missing release files and checks all three SHA-256 hashes. The Docker build verifies them again and extracts the models in a separate build stage. It leaves your local training folders untouched. A fresh Git checkout needs the preparation step before the build.
+
+Open [the dashboard](http://127.0.0.1:8000) and try both sample photos. [The health check](http://127.0.0.1:8000/healthz) returns HTTP 503 if a required model or report file is missing or empty. It checks file availability only.
+
+The container runs one CPU worker and reads `PORT` (default 8000). Keep the image private while reviewing [deployment permissions](#license-and-deployment). It includes both classifiers, the detector and sample photos. GitHub credentials stay outside the image.
+
+### Dashboard source access
+
+By default, **Source code** opens the private GitHub repository. Only authorized GitHub users can read it. For a local preview of the downloadable source, run the container with:
+
+```powershell
+docker run --rm -p 127.0.0.1:8000:8000 -e MOTORSCOPE_SHARE_SOURCE=1 motorscope:1.0.0
+```
+
+This setting lets **everyone who can reach the app** download a ZIP at `/source`. Review `SOURCE_FILES` in `app.py` before enabling it. The ZIP includes the dashboard, backend, training scripts, notebooks, manifests, license and build files. It excludes Git history, credentials stored outside those files, weights and photos. To rebuild, supply the release assets described above and the sample photos at `sample.jpg` and `web/india-sample.jpg`. The private release still requires authorization.
+
 ## Training on Colab
 
 Choose a GPU runtime in [Google Colab](https://colab.research.google.com/), upload the appropriate notebook and run its cells in order. Extract the resulting ZIP into the project root.
@@ -397,7 +427,6 @@ All 246 categories from `trained_india/labels.json`, grouped by brand. The 234 I
 
 - Test **Both** mode on a mixed set of Stanford, Indian and unseen vehicle models to measure how often it picks the right dataset.
 - Expand the EV test set with independently sourced street photos, including night scenes and partially blocked vehicles.
-- Add a **Source code** link to the dashboard and verify access before public deployment.
 
 ## Sources
 
@@ -412,6 +441,6 @@ All 246 categories from `trained_india/labels.json`, grouped by brand. The 234 I
 
 MotorScope's original source code is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`).
 
-Before deploying a public demo with YOLOv8, review [Ultralytics' licensing terms](https://www.ultralytics.com/license). For an open-source deployment, add a prominent **Source code** link in the dashboard. It should give every user free access to the complete corresponding source for the deployed version, including the scripts needed to build and run it. Test the link while signed out. A private repository link alone will block visitors.
+Before deploying a public demo with YOLOv8, review [Ultralytics' licensing terms](https://www.ultralytics.com/license). Check that the [source download](#dashboard-source-access) includes the complete corresponding source for the deployed version and verify access while signed out. Resolve any required files that remain private before launch.
 
 Third-party models, datasets and photos retain their own terms. Check permissions for the [assets listed above](#sources) before hosting or redistributing them.
