@@ -2,6 +2,18 @@
 
 This folder builds a standalone static site. The original dashboard and Python inference server run separately.
 
+## Automatic deployment
+
+[GitHub Actions](../.github/workflows/deploy.yml) tests pull requests to `main`. Pushes to `main` and manual runs on `main` also publish the tested site to [JagadishSuresh/MotorScope](https://huggingface.co/spaces/JagadishSuresh/MotorScope). The publish step runs only in the original repository.
+
+1. Create a [fine-grained Hugging Face token](https://huggingface.co/settings/tokens) with write permission restricted to the MotorScope Space.
+2. Save it as the GitHub Actions repository secret [HF_TOKEN](https://github.com/JAGADISH-JSK/Hybrid-Vehicle-Recognition/settings/secrets/actions/new). Keep the token out of source files and logs.
+3. Push the workflow to `main`. Check the [Actions run](https://github.com/JAGADISH-JSK/Hybrid-Vehicle-Recognition/actions) and test the [live site](https://jagadishsuresh-motorscope.static.hf.space/) after the Space rebuilds.
+
+The runner verifies the pinned GitHub release, exports both classifiers and tests the assembled site in Chrome. The upload uses small, checksum-verified parts to avoid large-file download errors. It leaves unrelated Space files and older parts in place. If a test fails, the publish step is skipped. Use **Run workflow** on `main` to retry the current version.
+
+Edit `web/index.html`, `web/style.css`, `deployment/dashboard.js` and `deployment/worker.js` for website changes. To replace weights, update the GitHub release references and SHA-256 hashes in `prepare_models.py`. Local training folders are excluded from Git.
+
 ## Try the local build
 
 Double-click **Preview.bat** and open [the preview](http://127.0.0.1:8080) in Chrome. Keep the terminal open. Press Ctrl+C to stop. Opening index.html directly from disk prevents the worker from loading.

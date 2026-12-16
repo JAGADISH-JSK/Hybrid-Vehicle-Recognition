@@ -1,7 +1,7 @@
 const fs = require('node:fs'), http=require('node:http'), path=require('node:path');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
-const dir=path.join(__dirname,'dist');
+const dir=process.env.MOTORSCOPE_SITE || path.join(__dirname,'dist');
 const packed = process.argv.includes('--packed');
 const server=http.createServer((req,res)=>{
   const filename=path.basename(req.url)||'index.html';
