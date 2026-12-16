@@ -16,6 +16,7 @@ header{background:#15181d;border-bottom:1px solid var(--line)}
 }
 @media(max-width:420px){.links{flex-direction:column;align-items:flex-end;gap:3px}}
 .brand{font-size:22px;letter-spacing:-.9px;font-weight:700;gap:13px}
+.ai-badge{margin-left:-5px;padding:3px 6px;border:1px solid #bdff5666;border-radius:6px;background:#bdff5614;color:var(--green);font-size:12px;letter-spacing:.5px;line-height:1}
 .brand i{width:30px;height:24px;background:repeating-linear-gradient(90deg,var(--green) 0 7px,transparent 7px 11px);transform:skew(-24deg);margin-left:5px}
 button,select,input{font:inherit;cursor:pointer}
 button{border:0;background:transparent;color:var(--muted);padding:6px 0;font-weight:500}
